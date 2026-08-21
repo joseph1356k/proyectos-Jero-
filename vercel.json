@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix pike-landing ci",
+  "buildCommand": "npm --prefix pike-landing run build && node scripts/preparar-salida.mjs",
+  "outputDirectory": "dist"
+}
