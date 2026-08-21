@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pike · Puntuación de Referentes</title>
+<title>Pike · Referentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:          #0A0A0B;
@@ -16,9 +19,14 @@
     --win:         #34D07F;
     --out:         #FF3B57;
     --gold:        #F2C14E;
+    --silver:      #C9C9CE;
+    --bronze:      #D89A66;
 
     --text:        #F5F5F4;
     --text-muted:  #8A8A8F;
+
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body:    "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -26,18 +34,20 @@
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{
-    background:var(--bg);
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(255,92,26,0.08), transparent 60%),
+      var(--bg);
     color:var(--text);
-    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
-    line-height:1.4;
+    font-family:var(--font-body);
+    line-height:1.45;
     -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3,.num{
-    font-family:"Inter","Segoe UI",system-ui,sans-serif;
-    font-weight:800;
-    letter-spacing:-0.02em;
+  h1,h2,h3{
+    font-family:var(--font-display);
+    font-weight:700;
+    letter-spacing:-0.01em;
   }
-  .num, .tabular{ font-variant-numeric: tabular-nums; }
+  .tabular{ font-variant-numeric: tabular-nums; font-feature-settings:"tnum" 1; }
 
   a{ color:inherit; }
   button{ font-family:inherit; }
@@ -50,32 +60,51 @@
     border-radius:6px;
   }
 
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+
+  /* icon sprite */
+  .icon{ width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-flip{ transform:rotate(180deg); }
+
   /* ---------- layout shell ---------- */
   header.top{
     position:sticky; top:0; z-index:20;
-    background:rgba(10,10,11,0.85);
+    background:rgba(10,10,11,0.88);
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border);
-    padding:18px clamp(16px,4vw,40px);
+    padding:16px clamp(16px,4vw,40px);
   }
   .top-row{
     display:flex; align-items:center; justify-content:space-between;
     gap:16px; flex-wrap:wrap;
   }
-  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand{ display:flex; align-items:center; gap:12px; }
   .brand .mark{
-    width:34px; height:34px; border-radius:10px;
-    background:var(--accent);
+    width:38px; height:38px; border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 54%, rgba(0,0,0,0.22) 54% 63%, transparent 63% 100%),
+      var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
     display:flex; align-items:center; justify-content:center;
-    font-weight:800; font-size:16px; color:#0A0A0B;
+    font-family:var(--font-display); font-weight:700; font-size:16px; color:#1A0A00;
     flex:none;
   }
-  .brand h1{ font-size:17px; margin:0; }
-  .brand p{ margin:0; font-size:12px; color:var(--text-muted); }
+  .brand .eyebrow{
+    margin:0 0 1px; font-family:var(--font-display); font-weight:700;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);
+  }
+  .brand h1{ font-size:19px; margin:0; line-height:1.1; }
+  .brand h1 .tagline{
+    font-family:var(--font-body); font-weight:500; font-size:12.5px;
+    color:var(--text-muted); letter-spacing:0; margin-left:9px;
+  }
 
   .actions{ display:flex; gap:8px; flex-wrap:wrap; }
 
   .btn{
+    display:inline-flex; align-items:center; gap:7px;
     background:var(--surface-2);
     border:1px solid var(--border);
     color:var(--text);
@@ -86,23 +115,23 @@
     cursor:pointer;
     transition:transform 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease);
   }
-  .btn:hover{ border-color:rgba(255,255,255,0.18); }
+  .btn:hover{ border-color:rgba(255,255,255,0.2); }
   .btn:active{ transform:scale(0.97); }
   .btn.primary{ background:var(--accent); border-color:var(--accent); color:#1A0A00; }
   .btn.primary:hover{ filter:brightness(1.08); }
-  .btn.small{ padding:6px 12px; font-size:12px; }
+  .btn.small{ padding:7px 13px; font-size:12.5px; }
   input[type=file]{ display:none; }
 
   /* progress bar */
   .progress-wrap{
-    max-width:1200px; margin:14px auto 0; padding:0 clamp(16px,4vw,40px);
+    max-width:1180px; margin:14px auto 0; padding:0 clamp(16px,4vw,40px);
   }
   .progress-label{
     display:flex; justify-content:space-between; font-size:12px;
     color:var(--text-muted); margin-bottom:6px;
   }
   .progress-track{
-    height:8px; border-radius:999px; background:var(--surface-2);
+    height:7px; border-radius:999px; background:var(--surface-2);
     border:1px solid var(--border); overflow:hidden;
   }
   .progress-fill{
@@ -111,43 +140,51 @@
     transition:width 300ms var(--ease);
   }
 
-  main{ max-width:1200px; margin:0 auto; padding:28px clamp(16px,4vw,40px) 80px; }
+  main{ max-width:1180px; margin:0 auto; padding:26px clamp(16px,4vw,40px) 80px; }
+
+  .dot-label{ display:flex; align-items:center; gap:8px; }
+  .dot-label::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
 
   /* ranking panel */
   .ranking{
     background:var(--surface);
     border:1px solid var(--border);
-    border-radius:20px;
-    padding:20px clamp(16px,3vw,28px);
-    margin-bottom:32px;
+    border-radius:18px;
+    padding:18px clamp(14px,3vw,24px);
+    margin-bottom:28px;
   }
-  .ranking h2{ font-size:15px; margin:0 0 14px; }
-  .ranking-list{ display:flex; flex-direction:column; gap:8px; }
+  .ranking h2{ font-size:14px; margin:0 0 12px; }
+  .ranking-list{ display:flex; flex-direction:column; gap:6px; }
   .rank-row{
     display:grid;
-    grid-template-columns:28px 1fr auto 90px;
+    grid-template-columns:26px 1fr auto 84px;
     align-items:center;
     gap:12px;
-    padding:8px 10px;
-    border-radius:12px;
-    background:var(--surface-2);
+    padding:7px 10px;
+    border-radius:11px;
   }
-  .rank-pos{ color:var(--text-muted); font-size:13px; }
-  .rank-pos.gold{ color:var(--gold); font-weight:800; }
+  .rank-pos{
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; color:var(--text-muted); background:var(--surface-2);
+  }
+  .rank-pos.p1{ background:var(--gold); color:#241900; }
+  .rank-pos.p2{ background:var(--silver); color:#1a1a1c; }
+  .rank-pos.p3{ background:var(--bronze); color:#231205; }
   .rank-name{ font-size:13.5px; font-weight:600; }
   .rank-count{ font-size:11px; color:var(--text-muted); }
   .rank-bar-track{
-    height:6px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden;
+    height:5px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden;
   }
   .rank-bar-fill{ height:100%; border-radius:999px; }
-  .rank-avg{ font-size:13px; text-align:right; }
-  .ranking-empty{ color:var(--text-muted); font-size:13px; }
+  .rank-avg{ font-size:13px; text-align:right; color:var(--text-muted); }
+  .ranking-empty{ color:var(--text-muted); font-size:13px; margin:0; }
 
   /* toolbar: filter/sort */
   .toolbar{
     display:flex; align-items:center; justify-content:space-between;
     gap:14px; flex-wrap:wrap;
-    margin-bottom:26px;
+    margin-bottom:24px;
   }
   .filter-group{ display:flex; gap:6px; flex-wrap:wrap; }
   .chip{
@@ -176,61 +213,69 @@
   }
 
   /* groups */
-  .group{ margin-bottom:36px; }
+  .group{ margin-bottom:34px; }
   .group-title{
     font-size:12px; text-transform:uppercase; letter-spacing:0.08em;
     color:var(--text-muted); margin:0 0 16px; font-weight:700;
   }
-  .site-block{ margin-bottom:28px; }
+  .site-block{ margin-bottom:26px; }
   .site-head{
     display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
     margin-bottom:12px;
   }
-  .site-head h3{ font-size:19px; margin:0; }
+  .site-head h3{ font-size:18px; margin:0; }
   .site-why{ font-size:12.5px; color:var(--text-muted); }
 
   .cards{
     display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
-    gap:16px;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:14px;
   }
 
   .card{
     background:var(--surface);
     border:1px solid var(--border);
-    border-radius:18px;
+    border-radius:16px;
     overflow:hidden;
     display:flex; flex-direction:column;
-    transition:border-color 200ms var(--ease);
+    transition:border-color 200ms var(--ease), transform 200ms var(--ease);
   }
-  .card:hover{ border-color:rgba(255,255,255,0.16); }
-  .card.hidden{ display:none; }
+  .card:hover{ border-color:rgba(255,255,255,0.18); transform:translateY(-2px); }
 
   .card .thumb{
     aspect-ratio:16/10;
-    background:var(--surface-2);
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 14px),
+      var(--surface-2);
     display:flex; align-items:center; justify-content:center;
     overflow:hidden;
     position:relative;
   }
   .card .thumb img{ width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
   .card .thumb .placeholder{
-    text-align:center; padding:14px; color:var(--text-muted); font-size:11px;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    text-align:center; padding:14px; color:#5c5c61;
   }
+  .card .thumb .placeholder .icon{ width:20px; height:20px; opacity:0.7; }
+  .card .thumb .placeholder span{ font-size:11px; color:var(--text-muted); }
   .card .thumb .placeholder code{
-    display:block; margin-top:6px; color:#5f5f64; font-size:10.5px; word-break:break-all;
+    font-size:10px; color:#57575c; word-break:break-all;
   }
 
   .card .meta{
-    padding:12px 14px 14px;
-    display:flex; flex-direction:column; gap:10px;
+    padding:12px 13px 13px;
+    display:flex; flex-direction:column; gap:9px;
     flex:1;
   }
   .card .section-name{
-    display:flex; align-items:center; justify-content:space-between;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
     font-size:13px; font-weight:700;
   }
-  .card .site-tag{ font-size:10.5px; color:var(--text-muted); font-weight:600; }
+  .card .site-tag{
+    font-size:10.5px; font-weight:700; color:var(--accent);
+    background:var(--accent-soft); padding:2px 8px; border-radius:999px;
+    white-space:nowrap;
+  }
 
   .rating{ display:flex; gap:5px; }
   .rating button{
@@ -240,13 +285,15 @@
     border:1px solid var(--border);
     background:var(--surface-2);
     color:var(--text-muted);
-    font-weight:800;
+    font-family:var(--font-display);
+    font-weight:700;
     font-size:13px;
     cursor:pointer;
     transition:all 200ms var(--ease);
   }
+  .rating button.on{ transform:translateY(-1px); }
   .rating button.on[data-v="1"], .rating button.on[data-v="2"]{ background:var(--out); border-color:var(--out); color:#2b0009; }
-  .rating button.on[data-v="3"]{ background:var(--surface); border-color:var(--text-muted); color:var(--text); }
+  .rating button.on[data-v="3"]{ background:var(--surface); border-color:var(--gold); color:var(--gold); }
   .rating button.on[data-v="4"], .rating button.on[data-v="5"]{ background:var(--win); border-color:var(--win); color:#00220f; }
   .rating button:hover{ border-color:rgba(255,255,255,0.25); }
 
@@ -254,12 +301,12 @@
   .like-row button{
     flex:1;
     display:flex; align-items:center; justify-content:center; gap:6px;
-    height:32px;
+    height:30px;
     border-radius:999px;
     border:1px solid var(--border);
     background:var(--surface-2);
     color:var(--text-muted);
-    font-size:12px; font-weight:700;
+    font-size:11.5px; font-weight:700;
     cursor:pointer;
     transition:all 200ms var(--ease);
   }
@@ -268,15 +315,15 @@
 
   .card textarea{
     width:100%;
-    min-height:56px;
-    resize:vertical;
+    min-height:36px; max-height:200px;
+    resize:none; overflow:hidden;
     background:var(--surface-2);
     border:1px solid var(--border);
-    border-radius:12px;
+    border-radius:11px;
     color:var(--text);
     font-size:12.5px;
     font-family:inherit;
-    padding:9px 11px;
+    padding:8px 11px;
     transition:border-color 200ms var(--ease);
   }
   .card textarea:focus{ border-color:var(--accent); }
@@ -285,8 +332,7 @@
   .empty-state{
     text-align:center; padding:60px 20px; color:var(--text-muted);
   }
-  .empty-state h2{ color:var(--text); font-size:18px; margin-bottom:8px; }
-  .empty-state code{ color:var(--gold); }
+  .empty-state h2{ color:var(--text); font-size:17px; margin-bottom:6px; }
 
   footer.hint{
     text-align:center; color:var(--text-muted); font-size:11.5px;
@@ -296,28 +342,35 @@
   @media (max-width:640px){
     .top-row{ align-items:flex-start; }
     .actions{ width:100%; }
-    .btn{ flex:1; text-align:center; }
+    .btn{ flex:1; justify-content:center; }
     .cards{ grid-template-columns:1fr; }
-    .rank-row{ grid-template-columns:22px 1fr 70px; }
+    .rank-row{ grid-template-columns:20px 1fr 64px; }
     .rank-avg{ display:none; }
   }
 </style>
 </head>
 <body>
 
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3L7 11v11h10.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3v11z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+</svg>
+
 <header class="top">
   <div class="top-row">
     <div class="brand">
-      <div class="mark">P</div>
+      <div class="mark" aria-hidden="true">P</div>
       <div>
-        <h1>Puntuación de Referentes</h1>
-        <p>Pike · Etapa 2 · Diseño de Producto Digital</p>
+        <p class="eyebrow">Pike</p>
+        <h1>Referentes<span class="tagline">Compara. Puntúa. Decide.</span></h1>
       </div>
     </div>
     <div class="actions">
-      <button class="btn small" id="btn-import">Importar</button>
+      <button class="btn small" id="btn-import"><svg class="icon"><use href="#i-upload"></use></svg>Importar</button>
       <input type="file" id="file-import" accept="application/json">
-      <button class="btn small primary" id="btn-export">Exportar JSON</button>
+      <button class="btn small primary" id="btn-export"><svg class="icon"><use href="#i-download"></use></svg>Exportar</button>
     </div>
   </div>
   <div class="progress-wrap">
@@ -332,7 +385,7 @@
 <main>
 
   <section class="ranking" id="ranking">
-    <h2>Ranking por promedio</h2>
+    <h2 class="dot-label">Ranking por promedio</h2>
     <div class="ranking-list" id="ranking-list"></div>
   </section>
 
@@ -354,13 +407,13 @@
 
 </main>
 
-<footer class="hint">Los datos se guardan solos en este navegador. Usa “Exportar JSON” para respaldarlos o llevarlos a otro computador.</footer>
+<footer class="hint">Tus datos se guardan solos en este navegador. Usa “Exportar” para respaldarlos o llevarlos a otro computador.</footer>
 
 <script>
 (function(){
   "use strict";
 
-  // ---------- data: sitios y secciones (brief, seccion 3) ----------
+  // ---------- data: sitios y secciones ----------
   const GROUPS = [
     { titulo:"Competidores directos", sitios:["forbets","forfeit","stickk","waybetter"] },
     { titulo:"Referente de mecánica", sitios:["partiful"] },
@@ -390,7 +443,7 @@
   const STORAGE_KEY = "pike-referentes-v1";
 
   // ---------- state ----------
-  let data = loadData();          // { "slug-seccion": {puntuacion,megusta,comentario} }
+  let data = loadData();          // { "sitio::seccion": {puntuacion,megusta,comentario} }
   let filtro = "todos";
   let orden = "original";
 
@@ -452,6 +505,11 @@
     tryNext();
   }
 
+  function autosize(ta){
+    ta.style.height = "auto";
+    ta.style.height = Math.min(ta.scrollHeight, 200) + "px";
+  }
+
   // ---------- render ----------
   const contentEl = document.getElementById("content");
 
@@ -499,7 +557,7 @@
         const groupEl = document.createElement("div");
         groupEl.className = "group";
         const gt = document.createElement("p");
-        gt.className = "group-title";
+        gt.className = "group-title dot-label";
         gt.textContent = g.titulo;
         groupEl.appendChild(gt);
 
@@ -528,6 +586,7 @@
 
     renderRanking();
     renderProgress();
+    contentEl.querySelectorAll("textarea").forEach(autosize);
   }
 
   function buildCard(c, showSiteTag){
@@ -542,7 +601,7 @@
     img.style.display = "none";
     const placeholder = document.createElement("div");
     placeholder.className = "placeholder";
-    placeholder.innerHTML = `Sin captura aún<code>referentes/${c.sitio}-${c.seccion}.png</code>`;
+    placeholder.innerHTML = `<svg class="icon"><use href="#i-image"></use></svg><span>Agrega tu captura</span><code>${c.sitio}-${c.seccion}.png</code>`;
     placeholder.style.display = "flex";
     thumb.appendChild(img);
     thumb.appendChild(placeholder);
@@ -584,7 +643,7 @@
     const up = document.createElement("button");
     up.type = "button";
     up.className = "up" + (e.megusta === true ? " on" : "");
-    up.textContent = "Me gusta";
+    up.innerHTML = `<svg class="icon"><use href="#i-thumb"></use></svg><span>Me gusta</span>`;
     up.addEventListener("click", () => {
       e.megusta = (e.megusta === true) ? null : true;
       saveData(); render();
@@ -592,7 +651,7 @@
     const down = document.createElement("button");
     down.type = "button";
     down.className = "down" + (e.megusta === false ? " on" : "");
-    down.textContent = "No me gusta";
+    down.innerHTML = `<svg class="icon icon-flip"><use href="#i-thumb"></use></svg><span>No me gusta</span>`;
     down.addEventListener("click", () => {
       e.megusta = (e.megusta === false) ? null : false;
       saveData(); render();
@@ -604,9 +663,11 @@
     const textarea = document.createElement("textarea");
     textarea.placeholder = "Comentario…";
     textarea.value = e.comentario || "";
+    textarea.rows = 1;
     textarea.addEventListener("input", () => {
       e.comentario = textarea.value;
       saveData();
+      autosize(textarea);
     });
     meta.appendChild(textarea);
 
@@ -645,13 +706,15 @@
       return b.avg - a.avg;
     });
 
+    const medal = ["p1","p2","p3"];
     rows.forEach((r, i) => {
       const row = document.createElement("div");
       row.className = "rank-row";
       const pct = r.avg !== null ? (r.avg/5)*100 : 0;
       const color = r.avg === null ? "var(--text-muted)" : r.avg >= 4 ? "var(--win)" : r.avg >= 3 ? "var(--gold)" : "var(--out)";
+      const posClass = (r.avg !== null && medal[i]) ? medal[i] : "";
       row.innerHTML = `
-        <span class="rank-pos ${i===0 && r.avg!==null ? 'gold':''} tabular">${i+1}</span>
+        <span class="rank-pos ${posClass} tabular">${i+1}</span>
         <span>
           <span class="rank-name">${r.nombre}</span><br>
           <span class="rank-count tabular">${r.count}/${r.total} puntuadas</span>
