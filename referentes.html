@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pike · Puntuación de Referentes</title>
+<style>
+  :root{
+    --bg:          #0A0A0B;
+    --surface:     #141416;
+    --surface-2:   #1C1C1F;
+    --border:      rgba(255,255,255,0.08);
+
+    --accent:      #FF5C1A;
+    --accent-soft: rgba(255,92,26,0.12);
+    --win:         #34D07F;
+    --out:         #FF3B57;
+    --gold:        #F2C14E;
+
+    --text:        #F5F5F4;
+    --text-muted:  #8A8A8F;
+
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.num{
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+  .num, .tabular{ font-variant-numeric: tabular-nums; }
+
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+
+  ::selection{ background:var(--accent-soft); color:var(--text); }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+    border-radius:6px;
+  }
+
+  /* ---------- layout shell ---------- */
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:rgba(10,10,11,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:18px clamp(16px,4vw,40px);
+  }
+  .top-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .mark{
+    width:34px; height:34px; border-radius:10px;
+    background:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:16px; color:#0A0A0B;
+    flex:none;
+  }
+  .brand h1{ font-size:17px; margin:0; }
+  .brand p{ margin:0; font-size:12px; color:var(--text-muted); }
+
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .btn{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 16px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease);
+  }
+  .btn:hover{ border-color:rgba(255,255,255,0.18); }
+  .btn:active{ transform:scale(0.97); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#1A0A00; }
+  .btn.primary:hover{ filter:brightness(1.08); }
+  .btn.small{ padding:6px 12px; font-size:12px; }
+  input[type=file]{ display:none; }
+
+  /* progress bar */
+  .progress-wrap{
+    max-width:1200px; margin:14px auto 0; padding:0 clamp(16px,4vw,40px);
+  }
+  .progress-label{
+    display:flex; justify-content:space-between; font-size:12px;
+    color:var(--text-muted); margin-bottom:6px;
+  }
+  .progress-track{
+    height:8px; border-radius:999px; background:var(--surface-2);
+    border:1px solid var(--border); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), var(--gold));
+    transition:width 300ms var(--ease);
+  }
+
+  main{ max-width:1200px; margin:0 auto; padding:28px clamp(16px,4vw,40px) 80px; }
+
+  /* ranking panel */
+  .ranking{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:20px clamp(16px,3vw,28px);
+    margin-bottom:32px;
+  }
+  .ranking h2{ font-size:15px; margin:0 0 14px; }
+  .ranking-list{ display:flex; flex-direction:column; gap:8px; }
+  .rank-row{
+    display:grid;
+    grid-template-columns:28px 1fr auto 90px;
+    align-items:center;
+    gap:12px;
+    padding:8px 10px;
+    border-radius:12px;
+    background:var(--surface-2);
+  }
+  .rank-pos{ color:var(--text-muted); font-size:13px; }
+  .rank-pos.gold{ color:var(--gold); font-weight:800; }
+  .rank-name{ font-size:13.5px; font-weight:600; }
+  .rank-count{ font-size:11px; color:var(--text-muted); }
+  .rank-bar-track{
+    height:6px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden;
+  }
+  .rank-bar-fill{ height:100%; border-radius:999px; }
+  .rank-avg{ font-size:13px; text-align:right; }
+  .ranking-empty{ color:var(--text-muted); font-size:13px; }
+
+  /* toolbar: filter/sort */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .filter-group{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 200ms var(--ease);
+  }
+  .chip:hover{ color:var(--text); }
+  .chip.active{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+
+  select#sort{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+
+  /* groups */
+  .group{ margin-bottom:36px; }
+  .group-title{
+    font-size:12px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--text-muted); margin:0 0 16px; font-weight:700;
+  }
+  .site-block{ margin-bottom:28px; }
+  .site-head{
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .site-head h3{ font-size:19px; margin:0; }
+  .site-why{ font-size:12.5px; color:var(--text-muted); }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:16px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition:border-color 200ms var(--ease);
+  }
+  .card:hover{ border-color:rgba(255,255,255,0.16); }
+  .card.hidden{ display:none; }
+
+  .card .thumb{
+    aspect-ratio:16/10;
+    background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+  .card .thumb img{ width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+  .card .thumb .placeholder{
+    text-align:center; padding:14px; color:var(--text-muted); font-size:11px;
+  }
+  .card .thumb .placeholder code{
+    display:block; margin-top:6px; color:#5f5f64; font-size:10.5px; word-break:break-all;
+  }
+
+  .card .meta{
+    padding:12px 14px 14px;
+    display:flex; flex-direction:column; gap:10px;
+    flex:1;
+  }
+  .card .section-name{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:13px; font-weight:700;
+  }
+  .card .site-tag{ font-size:10.5px; color:var(--text-muted); font-weight:600; }
+
+  .rating{ display:flex; gap:5px; }
+  .rating button{
+    flex:1;
+    height:30px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text-muted);
+    font-weight:800;
+    font-size:13px;
+    cursor:pointer;
+    transition:all 200ms var(--ease);
+  }
+  .rating button.on[data-v="1"], .rating button.on[data-v="2"]{ background:var(--out); border-color:var(--out); color:#2b0009; }
+  .rating button.on[data-v="3"]{ background:var(--surface); border-color:var(--text-muted); color:var(--text); }
+  .rating button.on[data-v="4"], .rating button.on[data-v="5"]{ background:var(--win); border-color:var(--win); color:#00220f; }
+  .rating button:hover{ border-color:rgba(255,255,255,0.25); }
+
+  .like-row{ display:flex; gap:8px; }
+  .like-row button{
+    flex:1;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    height:32px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text-muted);
+    font-size:12px; font-weight:700;
+    cursor:pointer;
+    transition:all 200ms var(--ease);
+  }
+  .like-row button.up.on{ background:rgba(52,208,127,0.14); border-color:var(--win); color:var(--win); }
+  .like-row button.down.on{ background:rgba(255,59,87,0.14); border-color:var(--out); color:var(--out); }
+
+  .card textarea{
+    width:100%;
+    min-height:56px;
+    resize:vertical;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    color:var(--text);
+    font-size:12.5px;
+    font-family:inherit;
+    padding:9px 11px;
+    transition:border-color 200ms var(--ease);
+  }
+  .card textarea:focus{ border-color:var(--accent); }
+  .card textarea::placeholder{ color:#55555a; }
+
+  .empty-state{
+    text-align:center; padding:60px 20px; color:var(--text-muted);
+  }
+  .empty-state h2{ color:var(--text); font-size:18px; margin-bottom:8px; }
+  .empty-state code{ color:var(--gold); }
+
+  footer.hint{
+    text-align:center; color:var(--text-muted); font-size:11.5px;
+    padding:0 20px 40px;
+  }
+
+  @media (max-width:640px){
+    .top-row{ align-items:flex-start; }
+    .actions{ width:100%; }
+    .btn{ flex:1; text-align:center; }
+    .cards{ grid-template-columns:1fr; }
+    .rank-row{ grid-template-columns:22px 1fr 70px; }
+    .rank-avg{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <div class="mark">P</div>
+      <div>
+        <h1>Puntuación de Referentes</h1>
+        <p>Pike · Etapa 2 · Diseño de Producto Digital</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn small" id="btn-import">Importar</button>
+      <input type="file" id="file-import" accept="application/json">
+      <button class="btn small primary" id="btn-export">Exportar JSON</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progress-text">0 / 0 secciones puntuadas</span>
+      <span id="progress-pct" class="tabular">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<main>
+
+  <section class="ranking" id="ranking">
+    <h2>Ranking por promedio</h2>
+    <div class="ranking-list" id="ranking-list"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filter-group" id="filters" role="group" aria-label="Filtrar secciones">
+      <button class="chip active" data-filter="todos">Todos</button>
+      <button class="chip" data-filter="sin-puntuar">Sin puntuar</button>
+      <button class="chip" data-filter="me-gusta">Me gusta</button>
+      <button class="chip" data-filter="no-me-gusta">No me gusta</button>
+    </div>
+    <select id="sort" aria-label="Ordenar">
+      <option value="original">Orden original</option>
+      <option value="desc">Mejor puntuados primero</option>
+      <option value="asc">Peor puntuados primero</option>
+    </select>
+  </div>
+
+  <div id="content"></div>
+
+</main>
+
+<footer class="hint">Los datos se guardan solos en este navegador. Usa “Exportar JSON” para respaldarlos o llevarlos a otro computador.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- data: sitios y secciones (brief, seccion 3) ----------
+  const GROUPS = [
+    { titulo:"Competidores directos", sitios:["forbets","forfeit","stickk","waybetter"] },
+    { titulo:"Referente de mecánica", sitios:["partiful"] },
+    { titulo:"Referentes de diseño", sitios:["melo","stripe","makinon","discord","vix"] },
+  ];
+
+  const SITES = {
+    forbets:    { nombre:"Forbets",   why:"Apuestas entre amigos sin tarjetas, con penitencias.", secciones:["hero","comofunciona","ejemplos","social","footer"] },
+    forfeit:    { nombre:"Forfeit",   why:"Contratos de hábito con verificación por foto, IA, amigo o GPS.", secciones:["hero","verificacion","comofunciona","precios","footer"] },
+    stickk:     { nombre:"StickK",    why:"El clásico con respaldo académico: meta, árbitro y plata en juego.", secciones:["hero","comofunciona","social","footer"] },
+    waybetter:  { nombre:"WayBetter", why:"Pote común en grupo: los que cumplen se reparten la plata de los que fallan.", secciones:["hero","pote","footer"] },
+    partiful:   { nombre:"Partiful",  why:"Invitación por link a un grupo cerrado, con estética joven.", secciones:["hero","invitacion","evento","footer"] },
+    melo:       { nombre:"Melo",      why:"Estructura editorial, cifras enormes, narrativa numerada.", secciones:["hero","beneficios","narrativa","faq","footer"] },
+    stripe:     { nombre:"Stripe",    why:"Precisión tipográfica, superficies flotando, producto como héroe.", secciones:["hero","producto","precios","footer"] },
+    makinon:    { nombre:"Makinon",   why:"Fondo casi negro, hero de video, proceso numerado.", secciones:["hero","proceso","footer"] },
+    discord:    { nombre:"Discord",   why:"Calidez de pandilla, esquinas redondeadas, botones gordos.", secciones:["hero","producto","footer"] },
+    vix:        { nombre:"Vix",       why:"Rejilla oscura con overlay de gradiente.", secciones:["hero","grid","footer"] },
+  };
+
+  const SECTION_LABEL = {
+    hero:"Hero", comofunciona:"Cómo funciona", ejemplos:"Ejemplos", social:"Social", footer:"Footer",
+    verificacion:"Verificación", precios:"Precios", pote:"Pote", invitacion:"Invitación", evento:"Evento",
+    beneficios:"Beneficios", narrativa:"Narrativa", faq:"FAQ", producto:"Producto", proceso:"Proceso", grid:"Grid",
+  };
+
+  const IMG_EXT = ["png","jpg","jpeg","webp"];
+  const STORAGE_KEY = "pike-referentes-v1";
+
+  // ---------- state ----------
+  let data = loadData();          // { "slug-seccion": {puntuacion,megusta,comentario} }
+  let filtro = "todos";
+  let orden = "original";
+
+  let storageOk = true;
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ storageOk = false; return {}; }
+  }
+  function saveData(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(e){
+      storageOk = false;
+      warnStorage();
+    }
+  }
+  let warned = false;
+  function warnStorage(){
+    if(warned) return;
+    warned = true;
+    const bar = document.createElement("div");
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--out);color:#2b0009;font-size:12.5px;font-weight:700;text-align:center;padding:10px;";
+    bar.textContent = "Este navegador está bloqueando el almacenamiento local: tus cambios no se van a guardar. Ábrelo como archivo normal (no en modo incógnito) o usa Exportar seguido para no perder el trabajo.";
+    document.body.appendChild(bar);
+  }
+  function keyOf(sitio, seccion){ return sitio + "::" + seccion; }
+  function entry(sitio, seccion){
+    const k = keyOf(sitio, seccion);
+    if(!data[k]) data[k] = { puntuacion:0, megusta:null, comentario:"" };
+    return data[k];
+  }
+
+  // ---------- build flat list of all cards in brief order ----------
+  const ALL_CARDS = [];
+  GROUPS.forEach(g => g.sitios.forEach(slug => {
+    SITES[slug].secciones.forEach(seccion => {
+      ALL_CARDS.push({ sitio:slug, seccion, grupo:g.titulo });
+    });
+  }));
+  const TOTAL = ALL_CARDS.length;
+
+  // ---------- image resolution (tries extensions, falls back to placeholder) ----------
+  function resolveImage(imgEl, placeholderEl, sitio, seccion){
+    let i = 0;
+    function tryNext(){
+      if(i >= IMG_EXT.length){
+        imgEl.style.display = "none";
+        placeholderEl.style.display = "flex";
+        return;
+      }
+      const src = "referentes/" + sitio + "-" + seccion + "." + IMG_EXT[i];
+      i++;
+      imgEl.onerror = tryNext;
+      imgEl.onload = () => { imgEl.style.display = "block"; placeholderEl.style.display = "none"; };
+      imgEl.src = src;
+    }
+    tryNext();
+  }
+
+  // ---------- render ----------
+  const contentEl = document.getElementById("content");
+
+  function cardMatchesFilter(c){
+    const e = entry(c.sitio, c.seccion);
+    if(filtro === "sin-puntuar") return e.puntuacion === 0;
+    if(filtro === "me-gusta") return e.megusta === true;
+    if(filtro === "no-me-gusta") return e.megusta === false;
+    return true;
+  }
+
+  function render(){
+    contentEl.innerHTML = "";
+
+    const filtered = ALL_CARDS.filter(cardMatchesFilter);
+    const usingFlatView = filtro !== "todos" || orden !== "original";
+
+    if(filtered.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = "<h2>No hay secciones que coincidan</h2><p>Prueba otro filtro.</p>";
+      contentEl.appendChild(empty);
+      renderRanking();
+      renderProgress();
+      return;
+    }
+
+    if(usingFlatView){
+      let list = filtered.slice();
+      if(orden === "desc") list.sort((a,b) => entry(b.sitio,b.seccion).puntuacion - entry(a.sitio,a.seccion).puntuacion);
+      if(orden === "asc") list.sort((a,b) => entry(a.sitio,a.seccion).puntuacion - entry(b.sitio,b.seccion).puntuacion);
+
+      const wrap = document.createElement("div");
+      wrap.className = "cards";
+      wrap.style.marginBottom = "20px";
+      list.forEach(c => wrap.appendChild(buildCard(c, true)));
+      contentEl.appendChild(wrap);
+    }else{
+      GROUPS.forEach(g => {
+        const groupSites = g.sitios.filter(slug =>
+          SITES[slug].secciones.some(sec => filtered.some(f => f.sitio===slug && f.seccion===sec))
+        );
+        if(groupSites.length === 0) return;
+
+        const groupEl = document.createElement("div");
+        groupEl.className = "group";
+        const gt = document.createElement("p");
+        gt.className = "group-title";
+        gt.textContent = g.titulo;
+        groupEl.appendChild(gt);
+
+        groupSites.forEach(slug => {
+          const site = SITES[slug];
+          const cardsForSite = filtered.filter(f => f.sitio === slug);
+          if(cardsForSite.length === 0) return;
+
+          const block = document.createElement("div");
+          block.className = "site-block";
+          block.innerHTML = `
+            <div class="site-head">
+              <h3>${site.nombre}</h3>
+              <span class="site-why">${site.why}</span>
+            </div>`;
+          const cardsWrap = document.createElement("div");
+          cardsWrap.className = "cards";
+          cardsForSite.forEach(c => cardsWrap.appendChild(buildCard(c, false)));
+          block.appendChild(cardsWrap);
+          groupEl.appendChild(block);
+        });
+
+        contentEl.appendChild(groupEl);
+      });
+    }
+
+    renderRanking();
+    renderProgress();
+  }
+
+  function buildCard(c, showSiteTag){
+    const e = entry(c.sitio, c.seccion);
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.alt = c.sitio + " — " + (SECTION_LABEL[c.seccion] || c.seccion);
+    img.style.display = "none";
+    const placeholder = document.createElement("div");
+    placeholder.className = "placeholder";
+    placeholder.innerHTML = `Sin captura aún<code>referentes/${c.sitio}-${c.seccion}.png</code>`;
+    placeholder.style.display = "flex";
+    thumb.appendChild(img);
+    thumb.appendChild(placeholder);
+    card.appendChild(thumb);
+    resolveImage(img, placeholder, c.sitio, c.seccion);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const nameRow = document.createElement("div");
+    nameRow.className = "section-name";
+    nameRow.innerHTML = `<span>${SECTION_LABEL[c.seccion] || c.seccion}</span>` +
+      (showSiteTag ? `<span class="site-tag">${SITES[c.sitio].nombre}</span>` : "");
+    meta.appendChild(nameRow);
+
+    const rating = document.createElement("div");
+    rating.className = "rating";
+    rating.setAttribute("role","radiogroup");
+    rating.setAttribute("aria-label","Puntuación de 1 a 5");
+    for(let v=1; v<=5; v++){
+      const b = document.createElement("button");
+      b.textContent = v;
+      b.dataset.v = v;
+      b.type = "button";
+      b.setAttribute("role","radio");
+      b.setAttribute("aria-checked", String(e.puntuacion === v));
+      if(e.puntuacion === v) b.classList.add("on");
+      b.addEventListener("click", () => {
+        e.puntuacion = (e.puntuacion === v) ? 0 : v;
+        saveData();
+        render();
+      });
+      rating.appendChild(b);
+    }
+    meta.appendChild(rating);
+
+    const likeRow = document.createElement("div");
+    likeRow.className = "like-row";
+    const up = document.createElement("button");
+    up.type = "button";
+    up.className = "up" + (e.megusta === true ? " on" : "");
+    up.textContent = "Me gusta";
+    up.addEventListener("click", () => {
+      e.megusta = (e.megusta === true) ? null : true;
+      saveData(); render();
+    });
+    const down = document.createElement("button");
+    down.type = "button";
+    down.className = "down" + (e.megusta === false ? " on" : "");
+    down.textContent = "No me gusta";
+    down.addEventListener("click", () => {
+      e.megusta = (e.megusta === false) ? null : false;
+      saveData(); render();
+    });
+    likeRow.appendChild(up);
+    likeRow.appendChild(down);
+    meta.appendChild(likeRow);
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Comentario…";
+    textarea.value = e.comentario || "";
+    textarea.addEventListener("input", () => {
+      e.comentario = textarea.value;
+      saveData();
+    });
+    meta.appendChild(textarea);
+
+    card.appendChild(meta);
+    return card;
+  }
+
+  function renderProgress(){
+    const puntuadas = ALL_CARDS.filter(c => entry(c.sitio,c.seccion).puntuacion > 0).length;
+    const pct = TOTAL ? Math.round((puntuadas/TOTAL)*100) : 0;
+    document.getElementById("progress-text").textContent = `${puntuadas} / ${TOTAL} secciones puntuadas`;
+    document.getElementById("progress-pct").textContent = pct + "%";
+    document.getElementById("progress-fill").style.width = pct + "%";
+  }
+
+  function renderRanking(){
+    const listEl = document.getElementById("ranking-list");
+    listEl.innerHTML = "";
+
+    const rows = Object.keys(SITES).map(slug => {
+      const secciones = SITES[slug].secciones;
+      const scored = secciones.map(s => entry(slug,s).puntuacion).filter(v => v > 0);
+      const avg = scored.length ? scored.reduce((a,b)=>a+b,0) / scored.length : null;
+      return { slug, nombre: SITES[slug].nombre, avg, count: scored.length, total: secciones.length };
+    });
+
+    const anyScored = rows.some(r => r.avg !== null);
+    if(!anyScored){
+      listEl.innerHTML = `<p class="ranking-empty">Puntúa al menos una sección para ver el ranking.</p>`;
+      return;
+    }
+
+    rows.sort((a,b) => {
+      if(a.avg === null) return 1;
+      if(b.avg === null) return -1;
+      return b.avg - a.avg;
+    });
+
+    rows.forEach((r, i) => {
+      const row = document.createElement("div");
+      row.className = "rank-row";
+      const pct = r.avg !== null ? (r.avg/5)*100 : 0;
+      const color = r.avg === null ? "var(--text-muted)" : r.avg >= 4 ? "var(--win)" : r.avg >= 3 ? "var(--gold)" : "var(--out)";
+      row.innerHTML = `
+        <span class="rank-pos ${i===0 && r.avg!==null ? 'gold':''} tabular">${i+1}</span>
+        <span>
+          <span class="rank-name">${r.nombre}</span><br>
+          <span class="rank-count tabular">${r.count}/${r.total} puntuadas</span>
+        </span>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%; background:${color}"></div></div>
+        <span class="rank-avg tabular">${r.avg !== null ? r.avg.toFixed(1) : "—"}</span>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  // ---------- toolbar events ----------
+  document.getElementById("filters").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".chip");
+    if(!btn) return;
+    filtro = btn.dataset.filter;
+    document.querySelectorAll("#filters .chip").forEach(c => c.classList.toggle("active", c === btn));
+    render();
+  });
+  document.getElementById("sort").addEventListener("change", (ev) => {
+    orden = ev.target.value;
+    render();
+  });
+
+  // ---------- export / import ----------
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const promedioPorSitio = {};
+    Object.keys(SITES).forEach(slug => {
+      const scored = SITES[slug].secciones.map(s => entry(slug,s).puntuacion).filter(v => v > 0);
+      promedioPorSitio[slug] = scored.length ? +(scored.reduce((a,b)=>a+b,0)/scored.length).toFixed(2) : null;
+    });
+    const todasLasPuntuaciones = ALL_CARDS.map(c => entry(c.sitio,c.seccion).puntuacion).filter(v => v > 0);
+    const promedioGeneral = todasLasPuntuaciones.length
+      ? +(todasLasPuntuaciones.reduce((a,b)=>a+b,0)/todasLasPuntuaciones.length).toFixed(2)
+      : null;
+
+    const evaluaciones = ALL_CARDS.map(c => {
+      const e = entry(c.sitio, c.seccion);
+      return { sitio:c.sitio, seccion:c.seccion, puntuacion:e.puntuacion, megusta:e.megusta, comentario:e.comentario || "" };
+    });
+
+    const out = {
+      resumen: { generado: new Date().toISOString(), promedioGeneral, promedioPorSitio },
+      evaluaciones,
+    };
+
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mis-referencias.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-import").addEventListener("click", () => {
+    document.getElementById("file-import").click();
+  });
+  document.getElementById("file-import").addEventListener("change", (ev) => {
+    const file = ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        const list = Array.isArray(parsed) ? parsed : parsed.evaluaciones;
+        if(!Array.isArray(list)) throw new Error("formato inválido");
+        list.forEach(item => {
+          if(!item.sitio || !item.seccion) return;
+          data[keyOf(item.sitio, item.seccion)] = {
+            puntuacion: item.puntuacion || 0,
+            megusta: item.megusta === true ? true : item.megusta === false ? false : null,
+            comentario: item.comentario || "",
+          };
+        });
+        saveData();
+        render();
+      }catch(e){
+        alert("No se pudo leer el archivo. ¿Es un mis-referencias.json exportado por esta misma herramienta?");
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

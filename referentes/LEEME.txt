@@ -1,0 +1,21 @@
+Pon aqui las capturas de los 10 referentes, con el nombre exacto:
+
+  sitio-seccion.png
+
+Ejemplos: forbets-hero.png, melo-faq.png, stripe-precios.png
+
+Sitios y secciones esperadas (ver etapa2-herramienta-referentes.md, seccion 3):
+
+  forbets:    hero, comofunciona, ejemplos, social, footer
+  forfeit:    hero, verificacion, comofunciona, precios, footer
+  stickk:     hero, comofunciona, social, footer
+  waybetter:  hero, pote, footer
+  partiful:   hero, invitacion, evento, footer
+  melo:       hero, beneficios, narrativa, faq, footer
+  stripe:     hero, producto, precios, footer
+  makinon:    hero, proceso, footer
+  discord:    hero, producto, footer
+  vix:        hero, grid, footer
+
+referentes.html detecta cada archivo solo (prueba .png, .jpg, .jpeg, .webp).
+Mientras una captura no exista, la tarjeta se muestra vacia con el nombre de archivo esperado.
