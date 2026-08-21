@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   PIKE · tokens
+   Un tablero de apuestas nocturno con acabado de fintech.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-bg: #0a0a0b;
+  --color-surface: #141416;
+  --color-surface-2: #1c1c1f;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-2: rgba(255, 255, 255, 0.14);
+
+  --color-accent: #ff5c1a;
+  --color-accent-soft: rgba(255, 92, 26, 0.12);
+  --color-win: #34d07f;
+  --color-out: #ff3b57;
+  --color-gold: #f2c14e;
+
+  --color-ink: #f5f5f4;
+  --color-muted: #8a8a8f;
+
+  /* Tres voces: el titular, la conversación, y el árbitro (mono). */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --radius-pike: 20px;
+  --ease-pike: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── base ───────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #0a0a0b;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ── utilidades propias ─────────────────────────────────────── */
+
+/* Titular: muy grande, apretado, con quiebres deliberados. */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* La voz del árbitro: todo dato que genera la app va en mono tabular. */
+.dato {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Malla de gradiente del hero y del cierre. */
+.malla-hero {
+  background:
+    radial-gradient(58rem 32rem at 12% -10%, rgba(255, 92, 26, 0.16), transparent 62%),
+    radial-gradient(44rem 30rem at 88% 8%, rgba(190, 40, 130, 0.13), transparent 60%),
+    radial-gradient(36rem 24rem at 50% 100%, rgba(242, 193, 78, 0.05), transparent 65%);
+}
+
+/* El acta: un tiquete recortado. Borde festoneado abajo. */
+.acta-recorte {
+  --muesca: 9px;
+  -webkit-mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
+    calc(2 * var(--muesca)) 100% repeat-x;
+  mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
+    calc(2 * var(--muesca)) 100% repeat-x;
+  padding-bottom: calc(var(--muesca) + 0.5rem);
+}
+
+/* Aparición al hacer scroll: 12px y opacidad, nada más. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s var(--ease-pike),
+    transform 0.5s var(--ease-pike);
+}
+.reveal[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Filas del tablero: se reordenan solas. */
+.fila-tablero {
+  transition: transform 0.36s var(--ease-pike);
+  will-change: transform;
+}
+
+.pulso-destino {
+  animation: pulso-destino 1.6s var(--ease-pike);
+}
+@keyframes pulso-destino {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 92, 26, 0);
+  }
+  25% {
+    box-shadow: 0 0 0 4px rgba(255, 92, 26, 0.35);
+  }
+}
+
+.subir-punto {
+  animation: subir-punto 0.5s var(--ease-pike);
+}
+@keyframes subir-punto {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
