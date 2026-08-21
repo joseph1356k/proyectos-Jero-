@@ -24,9 +24,11 @@
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
 
-  --radius-pike: 20px;
-  --ease-pike: cubic-bezier(0.2, 0.8, 0.2, 1);
+:root {
+  --paso: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --resorte: cubic-bezier(0.34, 1.32, 0.64, 1);
 }
 
 /* ── base ───────────────────────────────────────────────────── */
@@ -63,9 +65,8 @@ button {
   color: inherit;
 }
 
-/* ── utilidades propias ─────────────────────────────────────── */
+/* ── tipografía ─────────────────────────────────────────────── */
 
-/* Titular: muy grande, apretado, con quiebres deliberados. */
 .h-display {
   font-family: var(--font-display);
   font-weight: 700;
@@ -90,7 +91,8 @@ button {
   color: var(--color-muted);
 }
 
-/* Malla de gradiente del hero y del cierre. */
+/* ── fondos ─────────────────────────────────────────────────── */
+
 .malla-hero {
   background:
     radial-gradient(58rem 32rem at 12% -10%, rgba(255, 92, 26, 0.16), transparent 62%),
@@ -98,37 +100,200 @@ button {
     radial-gradient(36rem 24rem at 50% 100%, rgba(242, 193, 78, 0.05), transparent 65%);
 }
 
-/* El acta: un tiquete recortado. Borde festoneado abajo. */
-.acta-recorte {
-  --muesca: 9px;
-  -webkit-mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
-    calc(2 * var(--muesca)) 100% repeat-x;
-  mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
-    calc(2 * var(--muesca)) 100% repeat-x;
-  padding-bottom: calc(var(--muesca) + 0.5rem);
+/* Manchas que respiran despacio, detrás del ingreso. */
+.mancha {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  animation: derivar 18s var(--paso) infinite alternate;
+}
+@keyframes derivar {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -6%, 0) scale(1.14);
+  }
 }
 
-/* Aparición al hacer scroll: 12px y opacidad, nada más. */
+/* ═══════════════════════════════════════════════════════════════
+   MOVIMIENTO
+   Cada animación tiene un trabajo. Nada gira porque sí.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Aparición al hacer scroll: 12 px y opacidad. */
 .reveal {
   opacity: 0;
   transform: translateY(12px);
   transition:
-    opacity 0.5s var(--ease-pike),
-    transform 0.5s var(--ease-pike);
+    opacity 0.5s var(--paso),
+    transform 0.5s var(--paso);
 }
 .reveal[data-visible='true'] {
   opacity: 1;
   transform: none;
 }
 
+/* Entradas. --i escalona los hijos de una lista. */
+.entra {
+  animation: entra 0.42s var(--paso) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.entra-der {
+  animation: entra-der 0.36s var(--paso) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes entra-der {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.entra-izq {
+  animation: entra-izq 0.36s var(--paso) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes entra-izq {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.entra-escala {
+  animation: entra-escala 0.5s var(--resorte) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes entra-escala {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* Punto de «en vivo». */
+.latido {
+  position: relative;
+}
+.latido::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: latido 1.8s var(--paso) infinite;
+}
+@keyframes latido {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
 /* Filas del tablero: se reordenan solas. */
 .fila-tablero {
-  transition: transform 0.36s var(--ease-pike);
+  transition: transform 0.4s var(--resorte);
   will-change: transform;
 }
 
+/* El número que acaba de cambiar da un golpecito. */
+.golpe {
+  animation: golpe 0.42s var(--resorte);
+}
+@keyframes golpe {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Cargando. */
+.barra-carga {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+.barra-carga::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  animation: recorrer 1.1s var(--paso) infinite;
+}
+@keyframes recorrer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.esqueleto {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 37%,
+    rgba(255, 255, 255, 0.04) 63%
+  );
+  background-size: 400% 100%;
+  animation: esqueleto 1.3s ease infinite;
+}
+@keyframes esqueleto {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+.girando {
+  animation: girando 0.85s linear infinite;
+}
+@keyframes girando {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* El sello del acta cae encima al cerrar el pike. */
+.sello {
+  animation: sello 0.6s var(--resorte) both;
+  animation-delay: 0.25s;
+}
+@keyframes sello {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
 .pulso-destino {
-  animation: pulso-destino 1.6s var(--ease-pike);
+  animation: pulso-destino 1.6s var(--paso);
 }
 @keyframes pulso-destino {
   0%,
@@ -140,20 +305,124 @@ button {
   }
 }
 
-.subir-punto {
-  animation: subir-punto 0.5s var(--ease-pike);
+/* La tarjeta fantasma que invita a armar un pike. */
+.respira-borde {
+  animation: respira-borde 2.8s var(--paso) infinite;
 }
-@keyframes subir-punto {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+@keyframes respira-borde {
+  0%,
   100% {
-    opacity: 1;
-    transform: none;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  50% {
+    border-color: rgba(255, 92, 26, 0.55);
   }
 }
 
+/* ── superficies interactivas ───────────────────────────────── */
+
+/* Botón: se levanta, la sombra crece y un brillo lo cruza. */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s var(--paso),
+    box-shadow 0.25s var(--paso),
+    background-color 0.2s var(--paso),
+    border-color 0.2s var(--paso),
+    color 0.2s var(--paso);
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.08s;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.btn:hover:not(:disabled)::after {
+  animation: brillo 0.7s var(--paso);
+}
+@keyframes brillo {
+  to {
+    left: 130%;
+  }
+}
+/* La flecha se adelanta cuando pasas el mouse. */
+.avanza {
+  transition: transform 0.25s var(--paso);
+}
+.btn:hover:not(:disabled) .avanza {
+  transform: translateX(3px);
+}
+
+/* Tarjeta que se puede tocar. */
+.tarjeta-viva {
+  transition:
+    transform 0.28s var(--paso),
+    border-color 0.28s var(--paso),
+    box-shadow 0.28s var(--paso),
+    background-color 0.28s var(--paso);
+}
+.tarjeta-viva:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 22px 46px -28px rgba(0, 0, 0, 0.95);
+}
+
+/* El acta: un tiquete recortado. */
+.acta-recorte {
+  --muesca: 9px;
+  -webkit-mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
+    calc(2 * var(--muesca)) 100% repeat-x;
+  mask: radial-gradient(var(--muesca) at 50% 100%, #0000 98%, #000) bottom /
+    calc(2 * var(--muesca)) 100% repeat-x;
+  padding-bottom: calc(var(--muesca) + 0.5rem);
+}
+
+/* Deslizador del monto. */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline-offset: 6px;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  border: 3px solid #0a0a0b;
+  box-shadow: 0 0 0 1px var(--color-gold);
+  cursor: grab;
+  transition: transform 0.18s var(--resorte);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+input[type='range']::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  border: 3px solid #0a0a0b;
+  cursor: grab;
+}
+
+/* ── quien pida menos movimiento, recibe menos ──────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -167,6 +436,10 @@ button {
   }
   .reveal {
     opacity: 1;
+    transform: none;
+  }
+  .btn:hover:not(:disabled),
+  .tarjeta-viva:hover {
     transform: none;
   }
 }
